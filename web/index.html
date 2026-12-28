@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d16">
+  <title>WORLD CHAIN — Network Explorer</title>
+  <meta name="description" content="Explorador educativo de la red de desarrollo WORLD CHAIN.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#">
+      <span class="brand-icon">W</span>
+      <span>WORLD <b>CHAIN</b><small>NETWORK EXPLORER</small></span>
+    </a>
+    <div class="network-status"><span></span> DEVNET · DEMO</div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">PUBLIC DEVELOPMENT NETWORK</p>
+        <h1>Network <span>Explorer</span></h1>
+        <p class="subtitle">Explora los bloques y la actividad de WORLD CHAIN.</p>
+      </div>
+      <div class="demo-label">ENTORNO EDUCATIVO · DATOS FICTICIOS</div>
+    </section>
+
+    <section class="stats">
+      <article class="stat">
+        <p>BLOCK HEIGHT</p>
+        <strong id="blockHeight">0</strong>
+        <small>Bloques de demostración</small>
+      </article>
+      <article class="stat">
+        <p>TRANSACTIONS</p>
+        <strong id="txCount">0</strong>
+        <small>Operaciones ficticias</small>
+      </article>
+      <article class="stat">
+        <p>DEMO ADDRESSES</p>
+        <strong id="addressCount">0</strong>
+        <small>Direcciones de ejemplo</small>
+      </article>
+      <article class="stat">
+        <p>NETWORK STATUS</p>
+        <strong class="status-text">DEMO</strong>
+        <small>Sin conexión a una red real</small>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">NETWORK ACTIVITY</p><h2>Latest blocks</h2></div>
+        <span class="live-tag">SAMPLE DATA</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>BLOCK</th><th>BLOCK HASH</th><th>TRANSACTIONS</th><th>STATUS</th></tr>
+          </thead>
+          <tbody id="blocksTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">RECENT ACTIVITY</p><h2>Latest transactions</h2></div>
+        <input id="searchInput" type="search" placeholder="Buscar operación..." aria-label="Buscar operación">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>TRANSACTION</th><th>FROM</th><th>TO</th><th>AMOUNT</th><th>STATUS</th></tr>
+          </thead>
+          <tbody id="transactionsTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel network-panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">TECHNICAL INFORMATION</p><h2>Network details</h2></div>
+      </div>
+      <div class="details-grid">
+        <div><small>NETWORK</small><strong>world-chain-devnet</strong></div>
+        <div><small>DEMO ASSET</small><strong>WRC-DEMO</strong></div>
+        <div><small>MONETARY VALUE</small><strong>None</strong></div>
+        <div><small>NODE CONNECTION</small><strong>Offline · Sample</strong></div>
+        <div><small>CONSENSUS</small><strong>Not configured</strong></div>
+        <div><small>EXPLORER VERSION</small><strong>0.1.0</strong></div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-brand">WORLD CHAIN</div>
+      <p>Independent educational blockchain prototype.</p>
+      <p>WRC-DEMO units have no monetary value. This explorer displays fictional sample data.</p>
+      <small>© 2026 WORLD CHAIN · DEVELOPMENT PROJECT</small>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
