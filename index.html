@@ -347,9 +347,19 @@ function statusBadge(status){
  return `<span class="badge ${cls}">${esc(status)}</span>`;
 }
 function formatTime(value){
- if(!value||value==="—")return "—";
- const d=new Date(value);
- return isNaN(d.getTime())?esc(value):d.toLocaleString();
+ if(value===null||value===undefined||value==="—")return "—";
+
+ let d;
+
+ if(typeof value==="number" || /^\d+$/.test(String(value))){
+  let timestamp=Number(value);
+  if(timestamp<1000000000000)timestamp*=1000;
+  d=new Date(timestamp);
+ }else{
+  d=new Date(value);
+ }
+
+ return isNaN(d.getTime())?"—":d.toLocaleString();
 }
 function navigate(name){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
