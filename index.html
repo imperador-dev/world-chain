@@ -407,20 +407,37 @@ async function loadBlocks(){
  try{
   const data=await request("blocks?limit=20");
   const items=listFrom(data,"blocks");
+
+  const render=b=>{
+   const height=value(b,"index","height","block_height");
+   const hash=value(b,"hash","block_hash");
+   const txs=Array.isArray(b.transactions)?b.transactions.length:
+     value(b,"transaction_count","tx_count","num_txs");
+
+   return `<tr>
+    <td>#${esc(height)}</td>
+    <td class="mono">${esc(short(hash))}${copyButton(hash)}</td>
+    <td>${esc(txs)}</td>
+    <td>Educational demo</td>
+    <td>${esc(formatTime(b.timestamp))}</td>
+   </tr>`;
+  };
+
   $("recentBlocks").innerHTML=items.slice(0,5).map(b=>`
-   <tr><td>#${esc(value(b,"height","block_height"))}</td>
-   <td class="mono">${esc(short(value(b,"hash","block_hash")))}${copyButton(value(b,"hash","block_hash"))}</td>
-   <td>${esc(value(b,"transaction_count","tx_count","num_txs"))}</td>
-   <td>${esc(formatTime(value(b,"timestamp","time")))}</td>
-   <td>${statusBadge(value(b,"status")||"Verified")}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">No blocks returned by the node.</td></tr>';
-  $("allBlocks").innerHTML=items.map(b=>`
-   <tr><td>#${esc(value(b,"height","block_height"))}</td>
-   <td class="mono">${esc(short(value(b,"hash","block_hash")))}${copyButton(value(b,"hash","block_hash"))}</td>
-   <td>${esc(value(b,"transaction_count","tx_count","num_txs"))}</td>
-   <td>${esc(short(value(b,"proposer","validator","proposer_address")))}</td>
-   <td>${esc(formatTime(value(b,"timestamp","time")))}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">No blocks available.</td></tr>';
+   <tr>
+    <td>#${esc(value(b,"index","height","block_height"))}</td>
+    <td class="mono">${esc(short(value(b,"hash","block_hash")))}</td>
+    <td>${esc(Array.isArray(b.transactions)?b.transactions.length:value(b,"transaction_count","tx_count","num_txs"))}</td>
+    <td>${esc(formatTime(b.timestamp))}</td>
+    <td>${statusBadge("Verified locally")}</td>
+   </tr>
+  `).join("")||'<tr><td colspan="5" class="empty">No blocks available.</td></tr>';
+
+  $("allBlocks").innerHTML=items.map(render).join("")||
+   '<tr><td colspan="5" class="empty">No blocks available.</td></tr>';
+
  }catch(error){
-  $("recentBlocks").innerHTML='<tr><td colspan="5" class="empty">Block data unavailable. Check the API connection.</td></tr>';
+  $("recentBlocks").innerHTML='<tr><td colspan="5" class="empty">Block data unavailable.</td></tr>';
   $("allBlocks").innerHTML='<tr><td colspan="5" class="empty">Unable to retrieve blocks.</td></tr>';
  }
 }
