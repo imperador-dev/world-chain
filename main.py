@@ -1,64 +1,78 @@
 
-import os
 import logging
 from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+
+from core.chain import Blockchain
+from core.genesis import GENESIS_BLOCK
 
 # --------------------------------------------------
-# WORLD CHAIN — API SERVER
+# WORLD CHAIN — EDUCATIONAL API
 # --------------------------------------------------
 
 APP_NAME = "WORLD CHAIN"
-APP_VERSION = "1.0.0"
-CHAIN_ID = os.getenv("WORLD_CHAIN_ID", "world-chain-1")
+APP_VERSION = "1.1.0"
+CHAIN_ID = "world-chain-devnet"
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("world-chain")
 
 app = FastAPI(
     title="WORLD CHAIN API",
-    description="Blockchain network API and explorer services.",
+    description="Educational blockchain explorer API.",
     version=APP_VERSION,
 )
 
-# Configure allowed frontend origins.
-allowed_origins = [
-    origin.strip()
-    for origin in os.getenv(
-        "CORS_ORIGINS",
-        "https://world-chain-explorer.pages.dev"
-    ).split(",")
-    if origin.strip()
-]
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=allowed_origins,
+    allow_origins=[
+        "https://world-chain-explorer.pages.dev"
+    ],
     allow_credentials=False,
-    allow_methods=["GET", "OPTIONS"],
+    allow_methods=["GET"],
     allow_headers=["*"],
 )
 
 STARTED_AT = datetime.now(timezone.utc)
 
+# --------------------------------------------------
+# LOCAL EDUCATIONAL CHAIN
+# --------------------------------------------------
 
-# --------------------------------------------------
-# RESPONSE HELPERS
-# --------------------------------------------------
+chain = Blockchain()
+chain.add_block(GENESIS_BLOCK)
+
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def unavailable(resource: str) -> dict[str, Any]:
+def serialize_block(block) -> dict[str, Any]:
     return {
-        "available": False,
-        "message": f"{resource} is not connected to a blockchain node."
+        "index": block.index,
+        "timestamp": block.timestamp,
+        "transactions": list(block.transactions),
+        "previous_hash": block.previous_hash,
+        "nonce": block.nonce,
+        "hash": block.calculate_hash(),
     }
+
+
+def all_transactions() -> list[dict[str, Any]]:
+    result = []
+
+    for block in chain.blocks:
+        for position, transaction in enumerate(block.transactions):
+            result.append({
+                **transaction,
+                "block_index": block.index,
+                "transaction_position": position,
+            })
+
+    return result
 
 
 # --------------------------------------------------
@@ -69,10 +83,11 @@ def unavailable(resource: str) -> dict[str, Any]:
 async def root():
     return {
         "name": APP_NAME,
-        "service": "Blockchain API",
+        "service": "Educational Blockchain API",
         "version": APP_VERSION,
         "chain_id": CHAIN_ID,
         "status": "API_ONLINE",
+        "network_status": "LOCAL_DEMO",
         "documentation": "/docs",
         "health": "/health",
     }
@@ -84,22 +99,18 @@ async def root():
 
 @app.get("/health")
 async def health():
-    """
-    API health only.
-    This does NOT mean the blockchain network is online.
-    """
+    latest = chain.latest_block()
 
     return {
         "service": APP_NAME,
         "api_status": "online",
-        "network_status": "not_connected",
+        "network_status": "local_demo",
         "chain_id": CHAIN_ID,
         "node_connected": False,
-        "latest_block_height": None,
-        "total_transactions": None,
-        "validators_count": None,
-        "node_version": None,
-        "latest_block_time": None,
+        "chain_valid": chain.is_valid(),
+        "latest_block_height": latest.index if latest else None,
+        "total_blocks": len(chain),
+        "total_transactions": len(all_transactions()),
         "checked_at": utc_now(),
         "uptime_seconds": int(
             (datetime.now(timezone.utc) - STARTED_AT).total_seconds()
@@ -115,13 +126,27 @@ async def health():
 async def get_blocks(
     limit: int = Query(default=20, ge=1, le=100)
 ):
+    selected = list(reversed(chain.blocks[-limit:]))
+
     return {
-        "blocks": [],
-        "count": 0,
-        "limit": limit,
-        "available": False,
-        "message": "No blockchain node is connected yet."
+        "blocks": [serialize_block(block) for block in selected],
+        "count": len(selected),
+        "total_blocks": len(chain),
+        "available": True,
+        "network_status": "local_demo",
     }
+
+
+@app.get("/blocks/{height}")
+async def get_block(height: int):
+    for block in chain.blocks:
+        if block.index == height:
+            return serialize_block(block)
+
+    raise HTTPException(
+        status_code=404,
+        detail="Block not found."
+    )
 
 
 # --------------------------------------------------
@@ -132,12 +157,15 @@ async def get_blocks(
 async def get_transactions(
     limit: int = Query(default=30, ge=1, le=100)
 ):
+    transactions = all_transactions()
+    selected = list(reversed(transactions[-limit:]))
+
     return {
-        "transactions": [],
-        "count": 0,
-        "limit": limit,
-        "available": False,
-        "message": "No blockchain node is connected yet."
+        "transactions": selected,
+        "count": len(selected),
+        "total_transactions": len(transactions),
+        "available": True,
+        "network_status": "local_demo",
     }
 
 
@@ -151,7 +179,7 @@ async def get_validators():
         "validators": [],
         "count": 0,
         "available": False,
-        "message": "Validator information is not available until a node is connected."
+        "message": "No validator nodes are connected.",
     }
 
 
@@ -163,36 +191,31 @@ async def get_validators():
 async def search_blockchain(
     q: str = Query(min_length=1, max_length=256)
 ):
-    return JSONResponse(
-        status_code=404,
-        content={
-            "found": False,
-            "query": q,
-            "message": "No blockchain node is connected. Search is unavailable."
-        }
-    )
+    query = q.strip().lower()
 
+    for block in chain.blocks:
+        block_hash = block.calculate_hash()
 
-# --------------------------------------------------
-# ADDRESS
-# --------------------------------------------------
+        if query == str(block.index) or query == block_hash.lower():
+            return {
+                "found": True,
+                "type": "block",
+                "result": serialize_block(block),
+            }
 
-@app.get("/address/{address}")
-async def get_address(address: str):
-    if not address or len(address) > 256:
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid address."
-        )
+    for transaction in all_transactions():
+        if query == str(transaction.get("type", "")).lower():
+            return {
+                "found": True,
+                "type": "transaction",
+                "result": transaction,
+            }
 
-    return JSONResponse(
-        status_code=503,
-        content={
-            "available": False,
-            "address": address,
-            "message": "Address data is unavailable because no blockchain node is connected."
-        }
-    )
+    return {
+        "found": False,
+        "query": q,
+        "message": "No matching demo record found.",
+    }
 
 
 # --------------------------------------------------
@@ -201,32 +224,21 @@ async def get_address(address: str):
 
 @app.get("/statistics")
 async def get_statistics():
+    latest = chain.latest_block()
+
     return {
         "chain_id": CHAIN_ID,
-        "network_status": "not_connected",
-        "block_height": None,
-        "total_transactions": None,
-        "validators_count": None,
-        "available": False,
-        "message": "Network statistics require a connected blockchain node."
+        "network_status": "local_demo",
+        "block_height": latest.index if latest else None,
+        "total_blocks": len(chain),
+        "total_transactions": len(all_transactions()),
+        "validators_count": 0,
+        "chain_valid": chain.is_valid(),
+        "asset": "WRC-DEMO",
+        "asset_value": "0",
+        "available": True,
+        "message": "Educational local blockchain. No public nodes connected.",
     }
-
-
-# --------------------------------------------------
-# ERROR HANDLING
-# --------------------------------------------------
-
-@app.exception_handler(Exception)
-async def internal_error_handler(request, exc):
-    logger.exception("Unhandled API error: %s", exc)
-
-    return JSONResponse(
-        status_code=500,
-        content={
-            "error": "Internal server error",
-            "service": APP_NAME
-        }
-    )
 
 
 # --------------------------------------------------
@@ -237,7 +249,8 @@ async def internal_error_handler(request, exc):
 async def startup_event():
     logger.info("%s API starting", APP_NAME)
     logger.info("Chain ID: %s", CHAIN_ID)
-    logger.info("No blockchain node is connected yet.")
+    logger.info("Educational chain initialized.")
+    logger.info("Chain valid: %s", chain.is_valid())
 
 
 @app.on_event("shutdown")
