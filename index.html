@@ -3,129 +3,688 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080d14">
+<meta name="description" content="WORLD CHAIN — Educational blockchain explorer and network demonstration.">
 <title>WORLD CHAIN | Blockchain Explorer</title>
+
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080d14'/%3E%3Cpath d='M7 16L19 49L32 27L45 49L57 16' fill='none' stroke='%2356e4d0' stroke-width='5'/%3E%3C/svg%3E">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
 :root{
- --bg:#080d14;--surface:#101923;--surface2:#14212d;
- --border:#22313e;--text:#edf5f8;--muted:#8294a5;
- --accent:#56e4d0;--blue:#8aaeff;--green:#57dda1;
- --red:#ff777e;--yellow:#e9c77b;
- --mono:'DM Mono',monospace;--font:'Inter',sans-serif;
+ --bg:#080d14;
+ --surface:#101923;
+ --surface2:#14212d;
+ --border:#22313e;
+ --text:#edf5f8;
+ --muted:#8294a5;
+ --accent:#56e4d0;
+ --blue:#8aaeff;
+ --green:#57dda1;
+ --red:#ff777e;
+ --yellow:#e9c77b;
+ --mono:'DM Mono',monospace;
+ --font:'Inter',sans-serif;
 }
+
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px}
+
+html{scroll-behavior:smooth}
+
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:var(--font);
+ font-size:14px;
+ min-height:100vh;
+}
+
 button,input{font:inherit}
 button{cursor:pointer}
-.topbar{height:76px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;background:#080d14ed;backdrop-filter:blur(18px);z-index:20}
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:white}
-.logo{width:43px;height:43px;border:1px solid #28665f;background:#102321;border-radius:12px;display:grid;place-items:center}
+button:focus-visible,input:focus-visible{
+ outline:2px solid var(--accent);
+ outline-offset:3px;
+}
+
+.topbar{
+ height:76px;
+ border-bottom:1px solid var(--border);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 5%;
+ position:sticky;
+ top:0;
+ background:#080d14ed;
+ backdrop-filter:blur(18px);
+ z-index:20;
+}
+
+.brand{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ text-decoration:none;
+ color:white;
+}
+
+.logo{
+ width:43px;
+ height:43px;
+ border:1px solid #28665f;
+ background:#102321;
+ border-radius:12px;
+ display:grid;
+ place-items:center;
+}
+
 .logo svg{width:34px}
-.brand-name{font-weight:800;letter-spacing:2px;font-size:15px}
-.brand-sub{font-size:9px;color:var(--muted);letter-spacing:2px;margin-top:5px}
-.top-actions{display:flex;align-items:center;gap:12px}
-.network-status{padding:10px 13px;border:1px solid var(--border);border-radius:30px;font-size:10px;color:var(--muted);letter-spacing:1px}
-.status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:var(--yellow);margin-right:8px}
-.status-dot.online{background:var(--green);box-shadow:0 0 10px var(--green)}
+
+.brand-name{
+ font-weight:800;
+ letter-spacing:2px;
+ font-size:15px;
+}
+
+.brand-sub{
+ font-size:9px;
+ color:var(--muted);
+ letter-spacing:2px;
+ margin-top:5px;
+}
+
+.top-actions{
+ display:flex;
+ align-items:center;
+ gap:12px;
+}
+
+.network-status{
+ padding:10px 13px;
+ border:1px solid var(--border);
+ border-radius:30px;
+ font-size:10px;
+ color:var(--muted);
+ letter-spacing:1px;
+ white-space:nowrap;
+}
+
+.status-dot{
+ width:7px;
+ height:7px;
+ border-radius:50%;
+ display:inline-block;
+ background:var(--yellow);
+ margin-right:8px;
+}
+
+.status-dot.online{
+ background:var(--green);
+ box-shadow:0 0 10px var(--green);
+}
+
 .status-dot.offline{background:var(--red)}
-.menu-button{display:none;background:var(--surface);color:white;border:1px solid var(--border);border-radius:8px;padding:9px 12px}
-.shell{max-width:1600px;margin:auto;display:grid;grid-template-columns:225px minmax(0,1fr);min-height:calc(100vh - 76px)}
-.sidebar{border-right:1px solid var(--border);padding:28px 17px}
-.nav-label{font-size:9px;letter-spacing:1.8px;color:#627488;font-weight:700;padding:10px 12px}
-.nav-item{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border:0;border-radius:9px;background:transparent;color:#9babbc;text-align:left;font-size:12px;margin:3px 0}
-.nav-item:hover,.nav-item.active{background:#142a2a;color:var(--accent)}
-.nav-item.active{box-shadow:inset 2px 0 var(--accent)}
-.nav-icon{font-size:16px;width:19px;text-align:center}
-.sidebar-card{border:1px solid var(--border);background:var(--surface);border-radius:11px;padding:14px;margin-top:38px}
-.sidebar-card small{font-size:9px;color:var(--muted);letter-spacing:1px}
-.sidebar-card strong{display:block;font-size:11px;margin:10px 0;color:var(--accent)}
-.sidebar-card p{font-size:10px;color:var(--muted);line-height:1.6;margin:0}
-main{padding:40px 4%;min-width:0}
-.page{display:none;animation:appear .2s ease}
+
+.menu-button{
+ display:none;
+ background:var(--surface);
+ color:white;
+ border:1px solid var(--border);
+ border-radius:8px;
+ padding:9px 12px;
+}
+
+.shell{
+ max-width:1600px;
+ margin:auto;
+ display:grid;
+ grid-template-columns:225px minmax(0,1fr);
+ min-height:calc(100vh - 76px);
+}
+
+.sidebar{
+ border-right:1px solid var(--border);
+ padding:28px 17px;
+}
+
+.nav-label{
+ font-size:9px;
+ letter-spacing:1.8px;
+ color:#627488;
+ font-weight:700;
+ padding:10px 12px;
+}
+
+.nav-item{
+ width:100%;
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:12px;
+ border:0;
+ border-radius:9px;
+ background:transparent;
+ color:#9babbc;
+ text-align:left;
+ font-size:12px;
+ margin:3px 0;
+ transition:.2s;
+}
+
+.nav-item:hover,
+.nav-item.active{
+ background:#142a2a;
+ color:var(--accent);
+}
+
+.nav-item.active{
+ box-shadow:inset 2px 0 var(--accent);
+}
+
+.nav-icon{
+ font-size:16px;
+ width:19px;
+ text-align:center;
+}
+
+.sidebar-card{
+ border:1px solid var(--border);
+ background:var(--surface);
+ border-radius:11px;
+ padding:14px;
+ margin-top:38px;
+}
+
+.sidebar-card small{
+ font-size:9px;
+ color:var(--muted);
+ letter-spacing:1px;
+}
+
+.sidebar-card strong{
+ display:block;
+ font-size:11px;
+ margin:10px 0;
+ color:var(--accent);
+}
+
+.sidebar-card p{
+ font-size:10px;
+ color:var(--muted);
+ line-height:1.7;
+ margin:0;
+}
+
+main{
+ padding:40px 4%;
+ min-width:0;
+}
+
+.page{
+ display:none;
+ animation:appear .2s ease;
+}
+
 .page.active{display:block}
-@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-.eyebrow{font-size:10px;letter-spacing:2px;color:var(--accent);font-weight:800;margin-bottom:14px}
-h1{font-size:clamp(30px,4vw,46px);letter-spacing:-2px;margin:0;font-weight:800}
+
+@keyframes appear{
+ from{opacity:0;transform:translateY(5px)}
+ to{opacity:1;transform:none}
+}
+
+.eyebrow{
+ font-size:10px;
+ letter-spacing:2px;
+ color:var(--accent);
+ font-weight:800;
+ margin-bottom:14px;
+}
+
+h1{
+ font-size:clamp(30px,4vw,46px);
+ letter-spacing:-2px;
+ margin:0;
+ font-weight:800;
+}
+
 h1 span{color:var(--accent)}
-.subtitle{color:var(--muted);line-height:1.8;font-size:12px;margin:12px 0 26px}
-.heading-row{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin-bottom:25px}
-.refresh-button,.outline-button{background:var(--surface);border:1px solid var(--border);color:#cbd7e0;border-radius:8px;padding:11px 14px;font-size:10px}
-.refresh-button:hover,.outline-button:hover{border-color:var(--accent);color:var(--accent)}
-.search{display:flex;gap:9px;padding:9px;background:var(--surface);border:1px solid #2a414e;border-radius:12px;margin:25px 0 28px}
-.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:11px;font-size:12px}
+
+.subtitle{
+ color:var(--muted);
+ line-height:1.8;
+ font-size:12px;
+ margin:12px 0 26px;
+}
+
+.heading-row{
+ display:flex;
+ justify-content:space-between;
+ align-items:flex-end;
+ gap:15px;
+ margin-bottom:25px;
+}
+
+.refresh-button,
+.outline-button{
+ background:var(--surface);
+ border:1px solid var(--border);
+ color:#cbd7e0;
+ border-radius:8px;
+ padding:11px 14px;
+ font-size:10px;
+}
+
+.refresh-button:hover,
+.outline-button:hover{
+ border-color:var(--accent);
+ color:var(--accent);
+}
+
+.search{
+ display:flex;
+ gap:9px;
+ padding:9px;
+ background:var(--surface);
+ border:1px solid #2a414e;
+ border-radius:12px;
+ margin:25px 0 28px;
+}
+
+.search input{
+ flex:1;
+ min-width:0;
+ background:transparent;
+ border:0;
+ outline:0;
+ color:white;
+ padding:11px;
+ font-size:12px;
+}
+
 .search input::placeholder{color:#65798c}
-.primary{border:0;border-radius:8px;background:var(--accent);color:#071411;font-size:10px;font-weight:800;padding:0 20px}
+
+.primary{
+ border:0;
+ border-radius:8px;
+ background:var(--accent);
+ color:#071411;
+ font-size:10px;
+ font-weight:800;
+ padding:0 20px;
+}
+
 .primary:hover{filter:brightness(1.1)}
-.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:22px}
-.metric{background:linear-gradient(145deg,#14212d,#101923);border:1px solid var(--border);border-radius:12px;padding:19px;min-width:0}
-.metric-label{font-size:9px;color:var(--muted);font-weight:700;letter-spacing:1.3px}
-.metric-value{font-size:27px;font-weight:700;margin:17px 0 8px;letter-spacing:-1px;overflow-wrap:anywhere}
-.metric-note{font-size:10px;color:var(--muted)}
-.panel{background:linear-gradient(145deg,#111d28,#0e1720);border:1px solid var(--border);border-radius:13px;margin-bottom:19px;overflow:hidden}
-.panel-head{padding:19px 21px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border)}
-.panel-kicker{font-size:9px;letter-spacing:1.6px;color:var(--accent);font-weight:800;margin-bottom:7px}
-.panel-title{font-size:14px;font-weight:700}
-.panel-link{background:transparent;border:0;color:var(--accent);font-size:10px}
+
+.metrics{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:13px;
+ margin-bottom:22px;
+}
+
+.metric{
+ background:linear-gradient(145deg,#14212d,#101923);
+ border:1px solid var(--border);
+ border-radius:12px;
+ padding:19px;
+ min-width:0;
+}
+
+.metric-label{
+ font-size:9px;
+ color:var(--muted);
+ font-weight:700;
+ letter-spacing:1.3px;
+}
+
+.metric-value{
+ font-size:27px;
+ font-weight:700;
+ margin:17px 0 8px;
+ letter-spacing:-1px;
+ overflow-wrap:anywhere;
+}
+
+.metric-note{
+ font-size:10px;
+ color:var(--muted);
+}
+
+.panel{
+ background:linear-gradient(145deg,#111d28,#0e1720);
+ border:1px solid var(--border);
+ border-radius:13px;
+ margin-bottom:19px;
+ overflow:hidden;
+}
+
+.panel-head{
+ padding:19px 21px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ border-bottom:1px solid var(--border);
+}
+
+.panel-kicker{
+ font-size:9px;
+ letter-spacing:1.6px;
+ color:var(--accent);
+ font-weight:800;
+ margin-bottom:7px;
+}
+
+.panel-title{
+ font-size:14px;
+ font-weight:700;
+}
+
+.panel-link{
+ background:transparent;
+ border:0;
+ color:var(--accent);
+ font-size:10px;
+}
+
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:650px}
-th{padding:14px 17px;text-align:left;background:#14212d;color:#8395a7;font-size:9px;letter-spacing:1px;white-space:nowrap}
-td{padding:15px 17px;border-bottom:1px solid #202d39;font-size:11px;color:#d4e0e8;white-space:nowrap}
+
+table{
+ width:100%;
+ border-collapse:collapse;
+ min-width:650px;
+}
+
+th{
+ padding:14px 17px;
+ text-align:left;
+ background:#14212d;
+ color:#8395a7;
+ font-size:9px;
+ letter-spacing:1px;
+ white-space:nowrap;
+}
+
+td{
+ padding:15px 17px;
+ border-bottom:1px solid #202d39;
+ font-size:11px;
+ color:#d4e0e8;
+ white-space:nowrap;
+}
+
 tbody tr:last-child td{border-bottom:0}
 tbody tr:hover{background:#172633}
-.mono{font-family:var(--mono);color:var(--blue)}
-.copy{background:transparent;border:0;color:#71869b;margin-left:5px;font-size:10px}
+
+.mono{
+ font-family:var(--mono);
+ color:var(--blue);
+}
+
+.copy{
+ background:transparent;
+ border:0;
+ color:#71869b;
+ margin-left:5px;
+ font-size:12px;
+}
+
 .copy:hover{color:var(--accent)}
-.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid #245244;background:#10241d;color:var(--green);border-radius:20px;padding:5px 8px;font-size:9px}
-.badge.wait{color:var(--yellow);border-color:#54472c;background:#211c12}
-.badge.bad{color:var(--red);border-color:#58323a;background:#26151a}
-.two-col{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
-.chart{height:170px;padding:20px;display:flex;align-items:flex-end;gap:8px}
-.chart-bar{flex:1;background:linear-gradient(0deg,#167c76,#56e4d0);border-radius:4px 4px 0 0;opacity:.8}
-.chart-caption{display:flex;justify-content:space-between;padding:0 20px 17px;color:var(--muted);font-size:9px}
-.info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:17px}
-.info-box{background:#0d1620;border:1px solid var(--border);padding:14px;border-radius:9px;min-width:0}
-.info-box span{display:block;font-size:9px;color:var(--muted);margin-bottom:8px}
-.info-box strong{font-size:11px;overflow-wrap:anywhere}
-.search-result{display:none;background:#10221f;border:1px solid #28594e;padding:18px;border-radius:11px;margin:18px 0}
+
+.badge{
+ display:inline-flex;
+ align-items:center;
+ gap:6px;
+ border:1px solid #245244;
+ background:#10241d;
+ color:var(--green);
+ border-radius:20px;
+ padding:5px 8px;
+ font-size:9px;
+}
+
+.badge.wait{
+ color:var(--yellow);
+ border-color:#54472c;
+ background:#211c12;
+}
+
+.badge.bad{
+ color:var(--red);
+ border-color:#58323a;
+ background:#26151a;
+}
+
+.two-col{
+ display:grid;
+ grid-template-columns:1.3fr 1fr;
+ gap:18px;
+}
+
+.info-grid{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:10px;
+ padding:17px;
+}
+
+.info-box{
+ background:#0d1620;
+ border:1px solid var(--border);
+ padding:14px;
+ border-radius:9px;
+ min-width:0;
+}
+
+.info-box span{
+ display:block;
+ font-size:9px;
+ color:var(--muted);
+ margin-bottom:8px;
+}
+
+.info-box strong{
+ font-size:11px;
+ overflow-wrap:anywhere;
+}
+
+.search-result{
+ display:none;
+ background:#10221f;
+ border:1px solid #28594e;
+ padding:18px;
+ border-radius:11px;
+ margin:18px 0;
+ overflow-wrap:anywhere;
+}
+
 .search-result.show{display:block}
-.result-title{color:var(--accent);font-weight:700;margin-bottom:12px;font-size:12px}
-.result-row{display:flex;justify-content:space-between;gap:15px;padding:10px 0;border-bottom:1px solid #24413a;font-size:11px}
+
+.result-title{
+ color:var(--accent);
+ font-weight:700;
+ margin-bottom:12px;
+ font-size:12px;
+}
+
+.result-row{
+ display:flex;
+ justify-content:space-between;
+ gap:15px;
+ padding:10px 0;
+ border-bottom:1px solid #24413a;
+ font-size:11px;
+}
+
 .result-row:last-child{border:0}
 .result-row span{color:var(--muted)}
 .result-row strong{text-align:right;overflow-wrap:anywhere}
+
 .page-title{margin-bottom:24px}
 .page-title h1{font-size:34px}
-.page-title p{font-size:12px;color:var(--muted);line-height:1.7}
-.filter{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:9px;color:white;padding:13px;margin:15px 0}
-.empty{padding:35px;text-align:center;color:var(--muted);font-size:12px}
-.error-panel{display:none;background:#26171b;border:1px solid #63333b;color:#ffc2c5;padding:15px;border-radius:10px;font-size:11px;line-height:1.7;margin-bottom:18px}
+
+.page-title p{
+ font-size:12px;
+ color:var(--muted);
+ line-height:1.7;
+}
+
+.filter{
+ width:100%;
+ background:var(--surface);
+ border:1px solid var(--border);
+ border-radius:9px;
+ color:white;
+ padding:13px;
+ margin:15px 0;
+}
+
+.empty{
+ padding:35px;
+ text-align:center;
+ color:var(--muted);
+ font-size:12px;
+ white-space:normal;
+}
+
+.error-panel{
+ display:none;
+ background:#26171b;
+ border:1px solid #63333b;
+ color:#ffc2c5;
+ padding:15px;
+ border-radius:10px;
+ font-size:11px;
+ line-height:1.7;
+ margin-bottom:18px;
+ overflow-wrap:anywhere;
+}
+
 .error-panel.show{display:block}
-.footer{border-top:1px solid var(--border);padding:22px 5%;display:flex;justify-content:space-between;gap:12px;color:#738497;font-size:10px}
-.footer strong{color:var(--accent);letter-spacing:1px}
-.toast{position:fixed;right:22px;bottom:22px;background:#142b29;border:1px solid #326b61;color:#d7fff7;padding:13px 17px;border-radius:9px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:50}
-.toast.show{opacity:1;transform:none}
-.loading{color:var(--muted);padding:28px;text-align:center;font-size:11px}
-@media(max-width:1000px){.metrics{grid-template-columns:repeat(2,1fr)}.shell{grid-template-columns:190px minmax(0,1fr)}main{padding:30px 3%}.two-col{grid-template-columns:1fr}}
+
+.notice{
+ padding:15px 17px;
+ background:#14212d;
+ border:1px solid var(--border);
+ border-radius:10px;
+ color:var(--muted);
+ font-size:11px;
+ line-height:1.8;
+ margin:15px 0 20px;
+}
+
+.notice strong{color:var(--accent)}
+
+.footer{
+ border-top:1px solid var(--border);
+ padding:22px 5%;
+ display:flex;
+ justify-content:space-between;
+ gap:12px;
+ color:#738497;
+ font-size:10px;
+}
+
+.footer strong{
+ color:var(--accent);
+ letter-spacing:1px;
+}
+
+.toast{
+ position:fixed;
+ right:22px;
+ bottom:22px;
+ background:#142b29;
+ border:1px solid #326b61;
+ color:#d7fff7;
+ padding:13px 17px;
+ border-radius:9px;
+ opacity:0;
+ transform:translateY(8px);
+ transition:.2s;
+ pointer-events:none;
+ z-index:50;
+ max-width:calc(100vw - 44px);
+}
+
+.toast.show{
+ opacity:1;
+ transform:none;
+}
+
+.loading{
+ color:var(--muted);
+ padding:28px;
+ text-align:center;
+ font-size:11px;
+}
+
+.small-note{
+ font-size:10px;
+ color:var(--muted);
+ line-height:1.7;
+}
+
+.endpoint{
+ font-family:var(--mono);
+ color:var(--blue);
+ font-size:10px;
+}
+
+@media(max-width:1000px){
+ .metrics{grid-template-columns:repeat(2,1fr)}
+ .shell{grid-template-columns:190px minmax(0,1fr)}
+ main{padding:30px 3%}
+ .two-col{grid-template-columns:1fr}
+}
+
 @media(max-width:700px){
- .topbar{height:65px;padding:0 16px}.brand-name{font-size:13px}.logo{width:38px;height:38px}
- .menu-button{display:block}.shell{display:block}.sidebar{display:none;position:fixed;top:65px;bottom:0;left:0;width:245px;background:#0b121b;z-index:30;overflow:auto}
- .sidebar.open{display:block}main{padding:26px 16px}
- .heading-row{align-items:flex-start;flex-direction:column}.metrics{gap:9px}.metric{padding:14px}.metric-value{font-size:23px}
- .search{gap:5px}.primary{padding:0 12px}.page-title h1{font-size:29px}
- .footer{flex-direction:column}.network-status{font-size:9px;padding:9px}
+ .topbar{height:65px;padding:0 16px}
+ .brand-name{font-size:13px}
+ .logo{width:38px;height:38px}
+ .menu-button{display:block}
+ .shell{display:block}
+ .sidebar{
+  display:none;
+  position:fixed;
+  top:65px;
+  bottom:0;
+  left:0;
+  width:245px;
+  background:#0b121b;
+  z-index:30;
+  overflow:auto;
+ }
+ .sidebar.open{display:block}
+ main{padding:26px 16px}
+ .heading-row{
+  align-items:flex-start;
+  flex-direction:column;
+ }
+ .metrics{gap:9px}
+ .metric{padding:14px}
+ .metric-value{font-size:23px}
+ .search{gap:5px}
+ .primary{padding:0 12px}
+ .page-title h1{font-size:29px}
+ .footer{flex-direction:column}
+ .network-status{font-size:9px;padding:9px}
+ .info-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
+
 <body>
 
 <header class="topbar">
  <a href="#" class="brand" onclick="navigate('overview');return false">
   <div class="logo">
-   <svg viewBox="0 0 50 50" fill="none">
+   <svg viewBox="0 0 50 50" fill="none" aria-hidden="true">
     <path d="M5 10L15 40L25 20L35 40L45 10" stroke="#56e4d0" stroke-width="4" stroke-linecap="square"/>
    </svg>
   </div>
@@ -134,416 +693,1179 @@ tbody tr:hover{background:#172633}
    <div class="brand-sub">BLOCKCHAIN EXPLORER</div>
   </div>
  </a>
+
  <div class="top-actions">
-  <div class="network-status"><span class="status-dot" id="statusDot"></span><span id="statusText">CONNECTING</span></div>
-  <button class="menu-button" onclick="toggleMenu()">☰</button>
+  <div class="network-status">
+   <span class="status-dot" id="statusDot"></span>
+   <span id="statusText">CONNECTING</span>
+  </div>
+  <button class="menu-button" onclick="toggleMenu()" aria-label="Open menu">☰</button>
  </div>
 </header>
 
 <div class="shell">
+
 <aside class="sidebar" id="sidebar">
  <div class="nav-label">EXPLORER</div>
- <button class="nav-item active" data-page="overview" onclick="navigate('overview')"><span class="nav-icon">◈</span> Overview</button>
- <button class="nav-item" data-page="blocks" onclick="navigate('blocks')"><span class="nav-icon">▦</span> Blocks</button>
- <button class="nav-item" data-page="transactions" onclick="navigate('transactions')"><span class="nav-icon">⇄</span> Transactions</button>
- <button class="nav-item" data-page="validators" onclick="navigate('validators')"><span class="nav-icon">◉</span> Validators</button>
- <button class="nav-item" data-page="addresses" onclick="navigate('addresses')"><span class="nav-icon">⌑</span> Addresses</button>
+
+ <button class="nav-item active" data-page="overview" onclick="navigate('overview')">
+  <span class="nav-icon">◈</span> Overview
+ </button>
+
+ <button class="nav-item" data-page="blocks" onclick="navigate('blocks')">
+  <span class="nav-icon">▦</span> Blocks
+ </button>
+
+ <button class="nav-item" data-page="transactions" onclick="navigate('transactions')">
+  <span class="nav-icon">⇄</span> Demo records
+ </button>
+
+ <button class="nav-item" data-page="validators" onclick="navigate('validators')">
+  <span class="nav-icon">◉</span> Validators
+ </button>
+
+ <button class="nav-item" data-page="addresses" onclick="navigate('addresses')">
+  <span class="nav-icon">⌑</span> Addresses
+ </button>
+
  <div class="nav-label" style="margin-top:25px">NETWORK</div>
- <button class="nav-item" data-page="statistics" onclick="navigate('statistics')"><span class="nav-icon">▥</span> Statistics</button>
- <button class="nav-item" data-page="settings" onclick="navigate('settings')"><span class="nav-icon">⚙</span> Connection settings</button>
+
+ <button class="nav-item" data-page="statistics" onclick="navigate('statistics')">
+  <span class="nav-icon">▥</span> Statistics
+ </button>
+
+ <button class="nav-item" data-page="settings" onclick="navigate('settings')">
+  <span class="nav-icon">⚙</span> Connection settings
+ </button>
+
  <div class="sidebar-card">
   <small>WORLD CHAIN</small>
-  <strong id="sideNetwork">NETWORK STATUS</strong>
-  <p id="sideMessage">Waiting for blockchain node connection.</p>
+  <strong id="sideNetwork">WAITING FOR API</strong>
+  <p id="sideMessage">Checking the demonstration API connection.</p>
  </div>
 </aside>
 
 <main>
-<div id="connectionError" class="error-panel"></div>
 
+<div id="connectionError" class="error-panel" role="alert"></div>
+
+<!-- OVERVIEW -->
 <section class="page active" id="page-overview">
+
  <div class="heading-row">
   <div>
    <div class="eyebrow">WORLD CHAIN NETWORK</div>
    <h1>Blockchain <span>Explorer</span></h1>
-   <p class="subtitle">Explore blocks, transactions, validators and network activity.</p>
+   <p class="subtitle">
+    Explore educational blocks, demonstration records and local network information.
+   </p>
   </div>
   <button class="refresh-button" onclick="refreshAll()">↻ &nbsp; REFRESH DATA</button>
  </div>
+
+ <div class="notice">
+  <strong>EDUCATIONAL NETWORK</strong><br>
+  WORLD CHAIN is currently an experimental demonstration.
+  The explorer displays local demo data, not real payments or financial transactions.
+ </div>
+
  <div class="search">
-  <input id="globalSearch" placeholder="Search block height, transaction hash or address..." onkeydown="if(event.key==='Enter')searchGlobal()">
+  <input
+   id="globalSearch"
+   placeholder="Search block height, hash or record type..."
+   aria-label="Search blockchain demo"
+   onkeydown="if(event.key==='Enter')searchGlobal()"
+  >
   <button class="primary" onclick="searchGlobal()">SEARCH ↗</button>
  </div>
+
  <div class="search-result" id="searchResult"></div>
+
  <div class="metrics">
-  <div class="metric"><div class="metric-label">LATEST BLOCK</div><div class="metric-value" id="metricHeight">—</div><div class="metric-note">Current block height</div></div>
-  <div class="metric"><div class="metric-label">TRANSACTIONS</div><div class="metric-value" id="metricTx">—</div><div class="metric-note">Total transactions</div></div>
-  <div class="metric"><div class="metric-label">VALIDATORS</div><div class="metric-value" id="metricValidators">—</div><div class="metric-note">Active network validators</div></div>
-  <div class="metric"><div class="metric-label">NETWORK STATUS</div><div class="metric-value" id="metricStatus" style="font-size:19px">—</div><div class="metric-note" id="metricStatusNote">Awaiting node response</div></div>
+  <div class="metric">
+   <div class="metric-label">LATEST BLOCK</div>
+   <div class="metric-value" id="metricHeight">—</div>
+   <div class="metric-note">Local demonstration height</div>
+  </div>
+
+  <div class="metric">
+   <div class="metric-label">DEMO RECORDS</div>
+   <div class="metric-value" id="metricTx">—</div>
+   <div class="metric-note">Records in the local chain</div>
+  </div>
+
+  <div class="metric">
+   <div class="metric-label">VALIDATORS</div>
+   <div class="metric-value" id="metricValidators">—</div>
+   <div class="metric-note">Not implemented yet</div>
+  </div>
+
+  <div class="metric">
+   <div class="metric-label">API STATUS</div>
+   <div class="metric-value" id="metricStatus" style="font-size:19px">—</div>
+   <div class="metric-note" id="metricStatusNote">Waiting for API response</div>
+  </div>
  </div>
+
  <div class="panel">
-  <div class="panel-head"><div><div class="panel-kicker">LATEST NETWORK ACTIVITY</div><div class="panel-title">Recent blocks</div></div><button class="panel-link" onclick="navigate('blocks')">VIEW ALL ↗</button></div>
-  <div class="table-wrap"><table><thead><tr><th>HEIGHT</th><th>BLOCK HASH</th><th>TRANSACTIONS</th><th>TIME</th><th>STATUS</th></tr></thead><tbody id="recentBlocks"><tr><td colspan="5" class="loading">Connecting to blockchain...</td></tr></tbody></table></div>
+  <div class="panel-head">
+   <div>
+    <div class="panel-kicker">LOCAL DEMONSTRATION</div>
+    <div class="panel-title">Recent blocks</div>
+   </div>
+   <button class="panel-link" onclick="navigate('blocks')">VIEW ALL ↗</button>
+  </div>
+
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>HEIGHT</th>
+      <th>BLOCK HASH</th>
+      <th>RECORDS</th>
+      <th>TIME</th>
+      <th>STATUS</th>
+     </tr>
+    </thead>
+    <tbody id="recentBlocks">
+     <tr><td colspan="5" class="loading">Connecting to API...</td></tr>
+    </tbody>
+   </table>
+  </div>
  </div>
+
  <div class="panel">
-  <div class="panel-head"><div><div class="panel-kicker">LATEST TRANSFERS</div><div class="panel-title">Recent transactions</div></div><button class="panel-link" onclick="navigate('transactions')">VIEW ALL ↗</button></div>
-  <div class="table-wrap"><table><thead><tr><th>TRANSACTION HASH</th><th>BLOCK</th><th>FROM</th><th>TO</th><th>STATUS</th></tr></thead><tbody id="recentTransactions"><tr><td colspan="5" class="loading">Waiting for node data...</td></tr></tbody></table></div>
+  <div class="panel-head">
+   <div>
+    <div class="panel-kicker">DEMONSTRATION ACTIVITY</div>
+    <div class="panel-title">Recent records</div>
+   </div>
+   <button class="panel-link" onclick="navigate('transactions')">VIEW ALL ↗</button>
+  </div>
+
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>RECORD TYPE</th>
+      <th>BLOCK</th>
+      <th>ASSET</th>
+      <th>VALUE</th>
+      <th>STATUS</th>
+     </tr>
+    </thead>
+    <tbody id="recentTransactions">
+     <tr><td colspan="5" class="loading">Waiting for API data...</td></tr>
+    </tbody>
+   </table>
+  </div>
  </div>
+
 </section>
 
+<!-- BLOCKS -->
 <section class="page" id="page-blocks">
- <div class="page-title"><div class="eyebrow">BLOCKCHAIN DATA</div><h1>Blocks <span>Explorer</span></h1><p>Browse verified blocks from the WORLD CHAIN network.</p></div>
- <input class="filter" id="blockFilter" placeholder="Filter by block height or hash..." oninput="filterRows('blocksTable',this.value)">
- <div class="panel"><div class="panel-head"><div class="panel-title">Latest blocks</div><button class="panel-link" onclick="loadBlocks()">↻ REFRESH</button></div>
- <div class="table-wrap"><table id="blocksTable"><thead><tr><th>HEIGHT</th><th>BLOCK HASH</th><th>TX COUNT</th><th>PROPOSER</th><th>TIMESTAMP</th></tr></thead><tbody id="allBlocks"><tr><td colspan="5" class="loading">Waiting for blockchain data...</td></tr></tbody></table></div></div>
+
+ <div class="page-title">
+  <div class="eyebrow">BLOCKCHAIN DATA</div>
+  <h1>Blocks <span>Explorer</span></h1>
+  <p>Browse blocks returned by the WORLD CHAIN educational API.</p>
+ </div>
+
+ <input
+  class="filter"
+  id="blockFilter"
+  placeholder="Filter by block height or hash..."
+  oninput="filterRows('blocksTable',this.value)"
+ >
+
+ <div class="panel">
+  <div class="panel-head">
+   <div class="panel-title">Local demonstration blocks</div>
+   <button class="panel-link" onclick="loadBlocks()">↻ REFRESH</button>
+  </div>
+
+  <div class="table-wrap">
+   <table id="blocksTable">
+    <thead>
+     <tr>
+      <th>HEIGHT</th>
+      <th>BLOCK HASH</th>
+      <th>RECORD COUNT</th>
+      <th>NONCE</th>
+      <th>TIMESTAMP</th>
+     </tr>
+    </thead>
+    <tbody id="allBlocks">
+     <tr><td colspan="5" class="loading">Waiting for block data...</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
 </section>
 
+<!-- RECORDS -->
 <section class="page" id="page-transactions">
- <div class="page-title"><div class="eyebrow">BLOCKCHAIN ACTIVITY</div><h1>Transactions <span>Explorer</span></h1><p>Inspect transactions recorded on the WORLD CHAIN network.</p></div>
- <input class="filter" id="txFilter" placeholder="Filter transaction hash or address..." oninput="filterRows('transactionsTable',this.value)">
- <div class="panel"><div class="panel-head"><div class="panel-title">Latest transactions</div><button class="panel-link" onclick="loadTransactions()">↻ REFRESH</button></div>
- <div class="table-wrap"><table id="transactionsTable"><thead><tr><th>HASH</th><th>BLOCK</th><th>FROM</th><th>TO</th><th>AMOUNT</th><th>STATUS</th></tr></thead><tbody id="allTransactions"><tr><td colspan="6" class="loading">Waiting for blockchain data...</td></tr></tbody></table></div></div>
+
+ <div class="page-title">
+  <div class="eyebrow">DEMONSTRATION DATA</div>
+  <h1>Chain <span>Records</span></h1>
+  <p>Inspect educational records stored inside demonstration blocks.</p>
+ </div>
+
+ <div class="notice">
+  These entries are demonstration records. They are not real transfers,
+  payment instructions or financial transactions.
+ </div>
+
+ <input
+  class="filter"
+  id="txFilter"
+  placeholder="Filter by record type, block or asset..."
+  oninput="filterRows('transactionsTable',this.value)"
+ >
+
+ <div class="panel">
+  <div class="panel-head">
+   <div class="panel-title">Latest records</div>
+   <button class="panel-link" onclick="loadTransactions()">↻ REFRESH</button>
+  </div>
+
+  <div class="table-wrap">
+   <table id="transactionsTable">
+    <thead>
+     <tr>
+      <th>TYPE</th>
+      <th>BLOCK</th>
+      <th>ASSET</th>
+      <th>VALUE</th>
+      <th>DESCRIPTION</th>
+     </tr>
+    </thead>
+    <tbody id="allTransactions">
+     <tr><td colspan="5" class="loading">Waiting for records...</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
 </section>
 
+<!-- VALIDATORS -->
 <section class="page" id="page-validators">
- <div class="page-title"><div class="eyebrow">CONSENSUS PARTICIPANTS</div><h1>Network <span>Validators</span></h1><p>View validator identities and their current network participation.</p></div>
- <div class="panel"><div class="panel-head"><div class="panel-title">Active validators</div><button class="panel-link" onclick="loadValidators()">↻ REFRESH</button></div>
- <div class="table-wrap"><table><thead><tr><th>VALIDATOR</th><th>ADDRESS</th><th>VOTING POWER</th><th>STATUS</th></tr></thead><tbody id="allValidators"><tr><td colspan="4" class="loading">Waiting for validator data...</td></tr></tbody></table></div></div>
+
+ <div class="page-title">
+  <div class="eyebrow">CONSENSUS PARTICIPANTS</div>
+  <h1>Network <span>Validators</span></h1>
+  <p>Validator information for the WORLD CHAIN experiment.</p>
+ </div>
+
+ <div class="notice">
+  <strong>NOT AVAILABLE YET</strong><br>
+  The current backend does not implement a validator network.
+  This page will show validator information when that functionality exists.
+ </div>
+
+ <div class="panel">
+  <div class="panel-head">
+   <div class="panel-title">Validator information</div>
+   <button class="panel-link" onclick="loadValidators()">↻ REFRESH</button>
+  </div>
+
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>VALIDATOR</th>
+      <th>ADDRESS</th>
+      <th>PARTICIPATION</th>
+      <th>STATUS</th>
+     </tr>
+    </thead>
+    <tbody id="allValidators">
+     <tr><td colspan="4" class="loading">Checking validator endpoint...</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
 </section>
 
+<!-- ADDRESSES -->
 <section class="page" id="page-addresses">
- <div class="page-title"><div class="eyebrow">ACCOUNT INFORMATION</div><h1>Wallet <span>Address</span></h1><p>Look up an address to inspect its on-chain information.</p></div>
- <div class="search"><input id="addressInput" placeholder="Enter a wallet address..." onkeydown="if(event.key==='Enter')searchAddress()"><button class="primary" onclick="searchAddress()">LOOK UP ↗</button></div>
- <div class="search-result" id="addressResult"></div>
+
+ <div class="page-title">
+  <div class="eyebrow">ADDRESS INFORMATION</div>
+  <h1>Address <span>Explorer</span></h1>
+  <p>Address lookup is not part of the current demonstration API.</p>
+ </div>
+
+ <div class="notice">
+  <strong>FEATURE NOT IMPLEMENTED</strong><br>
+  The current backend does not provide an address endpoint or a wallet system.
+  This page is intentionally informational so it does not pretend to retrieve
+  account balances or payment histories.
+ </div>
+
 </section>
 
+<!-- STATISTICS -->
 <section class="page" id="page-statistics">
- <div class="page-title"><div class="eyebrow">NETWORK INTELLIGENCE</div><h1>Network <span>Statistics</span></h1><p>Live metrics reported by the connected blockchain node.</p></div>
- <div class="metrics">
-  <div class="metric"><div class="metric-label">BLOCK HEIGHT</div><div class="metric-value" id="statsHeight">—</div></div>
-  <div class="metric"><div class="metric-label">TOTAL TRANSACTIONS</div><div class="metric-value" id="statsTx">—</div></div>
-  <div class="metric"><div class="metric-label">VALIDATORS</div><div class="metric-value" id="statsValidators">—</div></div>
-  <div class="metric"><div class="metric-label">CHAIN ID</div><div class="metric-value" id="statsChain" style="font-size:15px">—</div></div>
+
+ <div class="page-title">
+  <div class="eyebrow">NETWORK INFORMATION</div>
+  <h1>Network <span>Statistics</span></h1>
+  <p>Metrics reported by the local WORLD CHAIN demonstration API.</p>
  </div>
- <div class="panel"><div class="panel-head"><div class="panel-title">Node information</div></div><div class="info-grid">
-  <div class="info-box"><span>CHAIN ID</span><strong id="infoChain">—</strong></div>
-  <div class="info-box"><span>NODE VERSION</span><strong id="infoVersion">—</strong></div>
-  <div class="info-box"><span>LAST BLOCK TIME</span><strong id="infoTime">—</strong></div>
-  <div class="info-box"><span>NODE STATUS</span><strong id="infoStatus">—</strong></div>
- </div></div>
+
+ <div class="metrics">
+  <div class="metric">
+   <div class="metric-label">BLOCK HEIGHT</div>
+   <div class="metric-value" id="statsHeight">—</div>
+  </div>
+
+  <div class="metric">
+   <div class="metric-label">TOTAL RECORDS</div>
+   <div class="metric-value" id="statsTx">—</div>
+  </div>
+
+  <div class="metric">
+   <div class="metric-label">VALIDATORS</div>
+   <div class="metric-value" id="statsValidators">—</div>
+  </div>
+
+  <div class="metric">
+   <div class="metric-label">CHAIN ID</div>
+   <div class="metric-value" id="statsChain" style="font-size:15px">—</div>
+  </div>
+ </div>
+
+ <div class="panel">
+  <div class="panel-head">
+   <div class="panel-title">Demonstration information</div>
+  </div>
+
+  <div class="info-grid">
+   <div class="info-box">
+    <span>CHAIN ID</span>
+    <strong id="infoChain">—</strong>
+   </div>
+
+   <div class="info-box">
+    <span>API VERSION</span>
+    <strong id="infoVersion">—</strong>
+   </div>
+
+   <div class="info-box">
+    <span>LAST BLOCK TIME</span>
+    <strong id="infoTime">—</strong>
+   </div>
+
+   <div class="info-box">
+    <span>API STATUS</span>
+    <strong id="infoStatus">—</strong>
+   </div>
+
+   <div class="info-box">
+    <span>NETWORK MODE</span>
+    <strong id="infoNetwork">—</strong>
+   </div>
+
+   <div class="info-box">
+    <span>DEMONSTRATION ASSET</span>
+    <strong>WRC-DEMO</strong>
+   </div>
+
+   <div class="info-box">
+    <span>NODE CONNECTED</span>
+    <strong id="infoNode">—</strong>
+   </div>
+
+   <div class="info-box">
+    <span>CHAIN VALIDITY</span>
+    <strong id="infoValidity">—</strong>
+   </div>
+  </div>
+ </div>
 </section>
 
+<!-- SETTINGS -->
 <section class="page" id="page-settings">
- <div class="page-title"><div class="eyebrow">CONFIGURATION</div><h1>Connection <span>Settings</span></h1><p>Configure the API endpoint used to retrieve blockchain data.</p></div>
+
+ <div class="page-title">
+  <div class="eyebrow">CONFIGURATION</div>
+  <h1>Connection <span>Settings</span></h1>
+  <p>Configure the API endpoint used by this explorer.</p>
+ </div>
+
  <div class="panel">
-  <div class="panel-head"><div class="panel-title">Blockchain API</div></div>
+  <div class="panel-head">
+   <div class="panel-title">Blockchain API</div>
+  </div>
+
   <div style="padding:20px">
-   <label for="apiInput" style="font-size:11px;color:var(--muted)">API BASE URL</label>
-   <input id="apiInput" class="filter" placeholder="https://your-world-chain-api.example.com">
-   <p style="font-size:11px;color:var(--muted);line-height:1.8">The API must support the endpoints documented below. For same-origin deployment, use /api.</p>
-   <button class="primary" style="height:42px" onclick="saveApi()">SAVE CONNECTION</button>
-   <button class="outline-button" style="margin-left:7px" onclick="testConnection()">TEST CONNECTION</button>
+   <label for="apiInput" style="font-size:11px;color:var(--muted)">
+    API BASE URL
+   </label>
+
+   <input
+    id="apiInput"
+    class="filter"
+    placeholder="https://your-backend.example.com"
+    autocomplete="url"
+   >
+
+   <p class="small-note">
+    Enter the public URL of your FastAPI backend. Do not add
+    <span class="endpoint">/health</span> at the end.
+    The explorer adds the endpoint automatically.
+   </p>
+
+   <button class="primary" style="height:42px" onclick="saveApi()">
+    SAVE CONNECTION
+   </button>
+
+   <button class="outline-button" style="margin-left:7px" onclick="testConnection()">
+    TEST CONNECTION
+   </button>
+
+   <button class="outline-button" style="margin-left:7px" onclick="resetApi()">
+    RESET
+   </button>
   </div>
  </div>
+
  <div class="panel">
-  <div class="panel-head"><div class="panel-title">Required API endpoints</div></div>
+  <div class="panel-head">
+   <div class="panel-title">Backend endpoints</div>
+  </div>
+
   <div class="info-grid">
-   <div class="info-box"><span>GET /health</span><strong>Node health and chain information</strong></div>
-   <div class="info-box"><span>GET /blocks?limit=10</span><strong>Recent blocks</strong></div>
-   <div class="info-box"><span>GET /transactions?limit=10</span><strong>Recent transactions</strong></div>
-   <div class="info-box"><span>GET /validators</span><strong>Validator list</strong></div>
-   <div class="info-box"><span>GET /search?q=...</span><strong>Block, transaction or address lookup</strong></div>
-   <div class="info-box"><span>GET /address/:address</span><strong>Address information</strong></div>
+   <div class="info-box">
+    <span>GET /health</span>
+    <strong>API and local chain status</strong>
+   </div>
+
+   <div class="info-box">
+    <span>GET /blocks?limit=20</span>
+    <strong>Recent demonstration blocks</strong>
+   </div>
+
+   <div class="info-box">
+    <span>GET /blocks/{height}</span>
+    <strong>Individual block information</strong>
+   </div>
+
+   <div class="info-box">
+    <span>GET /transactions?limit=30</span>
+    <strong>Records contained in blocks</strong>
+   </div>
+
+   <div class="info-box">
+    <span>GET /validators</span>
+    <strong>Validator endpoint, currently empty</strong>
+   </div>
+
+   <div class="info-box">
+    <span>GET /search?q=value</span>
+    <strong>Search supported demonstration data</strong>
+   </div>
+
+   <div class="info-box">
+    <span>GET /statistics</span>
+    <strong>Local demonstration statistics</strong>
+   </div>
+
+   <div class="info-box">
+    <span>ADDRESS LOOKUP</span>
+    <strong>Not implemented in the current backend</strong>
+   </div>
   </div>
  </div>
 </section>
+
 </main>
 </div>
 
-<footer class="footer"><div><strong>W WORLD CHAIN</strong> &nbsp; BLOCKCHAIN EXPLORER</div><div>Independent blockchain infrastructure</div></footer>
-<div class="toast" id="toast"></div>
+<footer class="footer">
+ <div><strong>W WORLD CHAIN</strong> &nbsp; BLOCKCHAIN EXPLORER</div>
+ <div>Educational blockchain demonstration · WRC-DEMO</div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+"use strict";
+
 /*
- WORLD CHAIN EXPLORER
- Backend API contract:
+ WORLD CHAIN — EDUCATIONAL EXPLORER
+
+ This frontend displays information returned by the API.
+ It does not create blocks, transactions, wallets, validators,
+ balances or real financial activity.
+
+ Current demonstration backend:
  GET /health
- GET /blocks?limit=10
- GET /transactions?limit=10
+ GET /blocks
+ GET /blocks/{height}
+ GET /transactions
  GET /validators
- GET /search?q=value
- GET /address/:address
-
- The frontend never generates blockchain records.
- All displayed chain data must come from the API.
+ GET /search
+ GET /statistics
 */
-const DEFAULT_API="/api";
-let API=localStorage.getItem("world_chain_api")||DEFAULT_API;
-let refreshTimer=null;
 
-const $=id=>document.getElementById(id);
-const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const short=value=>{
- const s=String(value??"");
- return s.length>24?s.slice(0,12)+"..."+s.slice(-8):s||"—";
+const DEFAULT_API = "/api";
+
+let API = localStorage.getItem("world_chain_api") || DEFAULT_API;
+let refreshTimer = null;
+let toastTimer = null;
+
+const $ = id => document.getElementById(id);
+
+const state = {
+ health: null,
+ blocks: [],
+ transactions: [],
+ validators: []
 };
+
+function esc(value){
+ return String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[char]));
+}
+
+function short(value){
+ const text = String(value ?? "");
+ if(!text || text === "—") return "—";
+ return text.length > 25
+  ? text.slice(0,12) + "..." + text.slice(-8)
+  : text;
+}
+
 function notify(message){
- const t=$("toast");t.textContent=message;t.classList.add("show");
- clearTimeout(notify.timer);notify.timer=setTimeout(()=>t.classList.remove("show"),2800);
+ const toast = $("toast");
+ toast.textContent = message;
+ toast.classList.add("show");
+
+ clearTimeout(toastTimer);
+
+ toastTimer = setTimeout(() => {
+  toast.classList.remove("show");
+ }, 2800);
 }
-function setConnection(online,message){
- $("statusDot").className="status-dot "+(online?"online":"offline");
- $("statusText").textContent=online?"CONNECTED":"DISCONNECTED";
- $("sideNetwork").textContent=online?"● CONNECTED":"● OFFLINE";
- $("sideNetwork").style.color=online?"var(--green)":"var(--red)";
- $("sideMessage").textContent=message||"";
- $("metricStatus").textContent=online?"ONLINE":"OFFLINE";
- $("metricStatus").style.color=online?"var(--green)":"var(--red)";
- $("metricStatusNote").textContent=online?"Node responding":"API unavailable";
-}
+
 function showError(message){
- const e=$("connectionError");
- e.textContent="Connection error: "+message;
- e.classList.add("show");
+ const panel = $("connectionError");
+ panel.textContent = "API connection error: " + message;
+ panel.classList.add("show");
 }
-function clearError(){$("connectionError").classList.remove("show")}
+
+function clearError(){
+ $("connectionError").classList.remove("show");
+}
+
 function apiUrl(path){
- return API.replace(/\/+$/,"")+"/"+path.replace(/^\/+/,"");
+ return API.replace(/\/+$/,"") + "/" + path.replace(/^\/+/,"");
 }
-async function request(path){
- const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),9000);
- try{
-  const response=await fetch(apiUrl(path),{
-   method:"GET",headers:{"Accept":"application/json"},
-   signal:controller.signal
-  });
-  if(!response.ok)throw new Error("HTTP "+response.status);
-  return await response.json();
- }finally{clearTimeout(timeout)}
-}
-function listFrom(data,key){
- if(Array.isArray(data))return data;
- if(Array.isArray(data?.[key]))return data[key];
- if(Array.isArray(data?.data))return data.data;
- return [];
-}
-function value(obj,...keys){
- for(const key of keys)if(obj?.[key]!==undefined&&obj?.[key]!==null)return obj[key];
+
+function value(object,...keys){
+ for(const key of keys){
+  if(
+   object &&
+   object[key] !== undefined &&
+   object[key] !== null
+  ){
+   return object[key];
+  }
+ }
  return "—";
 }
-function copyText(text){
- if(!text||text==="—")return;
- navigator.clipboard?.writeText(String(text)).then(()=>notify("Copied to clipboard")).catch(()=>notify("Copy unavailable"));
-}
-function copyButton(text){
- return `<button class="copy" onclick="copyText('${esc(text).replace(/'/g,"&#39;")}')" title="Copy">▢</button>`;
-}
-function statusBadge(status){
- const s=String(status??"").toLowerCase();
- const good=["confirmed","success","finalized","committed","active"];
- const waiting=["pending","queued","processing"];
- const cls=good.includes(s)?"":waiting.includes(s)?"wait":"bad";
- return `<span class="badge ${cls}">${esc(status)}</span>`;
-}
-function formatTime(value){
- if(value===null||value===undefined||value==="—")return "—";
 
- let d;
+function listFrom(data,key){
+ if(Array.isArray(data)) return data;
+ if(Array.isArray(data?.[key])) return data[key];
+ if(Array.isArray(data?.data)) return data.data;
+ return [];
+}
 
- if(typeof value==="number" || /^\d+$/.test(String(value))){
-  let timestamp=Number(value);
-  if(timestamp<1000000000000)timestamp*=1000;
-  d=new Date(timestamp);
- }else{
-  d=new Date(value);
+async function request(path){
+ const controller = new AbortController();
+ const timeout = setTimeout(() => controller.abort(), 10000);
+
+ try{
+  const response = await fetch(apiUrl(path),{
+   method:"GET",
+   headers:{"Accept":"application/json"},
+   signal:controller.signal,
+   cache:"no-store"
+  });
+
+  if(!response.ok){
+   throw new Error("HTTP " + response.status);
+  }
+
+  return await response.json();
+
+ }finally{
+  clearTimeout(timeout);
+ }
+}
+
+function formatTime(input){
+ if(input === null || input === undefined || input === "—"){
+  return "—";
  }
 
- return isNaN(d.getTime())?"—":d.toLocaleString();
+ let date;
+
+ if(typeof input === "number" || /^\d+$/.test(String(input))){
+  let timestamp = Number(input);
+
+  if(timestamp < 1000000000000){
+   timestamp *= 1000;
+  }
+
+  date = new Date(timestamp);
+ }else{
+  date = new Date(input);
+ }
+
+ if(Number.isNaN(date.getTime())){
+  return "—";
+ }
+
+ return date.toLocaleString();
 }
+
+function setApiStatus(online,message){
+ $("statusDot").className = "status-dot " + (online ? "online" : "offline");
+
+ $("statusText").textContent = online ? "API ONLINE" : "API OFFLINE";
+
+ $("sideNetwork").textContent = online
+  ? "● API AVAILABLE"
+  : "● API UNAVAILABLE";
+
+ $("sideNetwork").style.color = online
+  ? "var(--green)"
+  : "var(--red)";
+
+ $("sideMessage").textContent = message || "";
+
+ $("metricStatus").textContent = online ? "ONLINE" : "OFFLINE";
+
+ $("metricStatus").style.color = online
+  ? "var(--green)"
+  : "var(--red)";
+
+ $("metricStatusNote").textContent = online
+  ? "API responding"
+  : "API unavailable";
+
+ $("infoStatus").textContent = online ? "ONLINE" : "OFFLINE";
+}
+
+function badge(text,type="good"){
+ const className = type === "bad"
+  ? "badge bad"
+  : type === "wait"
+   ? "badge wait"
+   : "badge";
+
+ return `<span class="${className}">${esc(text)}</span>`;
+}
+
+function copyButton(text){
+ if(!text || text === "—") return "";
+
+ return `
+  <button
+   class="copy"
+   type="button"
+   data-copy="${esc(text)}"
+   title="Copy"
+   aria-label="Copy value"
+  >▢</button>
+ `;
+}
+
+async function copyText(text){
+ if(!text) return;
+
+ try{
+  await navigator.clipboard.writeText(text);
+  notify("Copied to clipboard");
+ }catch(error){
+  notify("Clipboard unavailable in this browser context");
+ }
+}
+
+/* Dynamic copy buttons use event delegation. */
+document.addEventListener("click",event => {
+ const button = event.target.closest("[data-copy]");
+
+ if(button){
+  copyText(button.getAttribute("data-copy"));
+ }
+});
+
+/* NAVIGATION */
 function navigate(name){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.page===name));
- $("page-"+name)?.classList.add("active");
+ document.querySelectorAll(".page").forEach(page => {
+  page.classList.remove("active");
+ });
+
+ document.querySelectorAll(".nav-item").forEach(item => {
+  item.classList.toggle("active",item.dataset.page === name);
+ });
+
+ const page = $("page-" + name);
+
+ if(page){
+  page.classList.add("active");
+ }
+
  $("sidebar").classList.remove("open");
- if(name==="blocks")loadBlocks();
- if(name==="transactions")loadTransactions();
- if(name==="validators")loadValidators();
- if(name==="statistics")loadHealth();
+
+ if(name === "blocks") loadBlocks();
+ if(name === "transactions") loadTransactions();
+ if(name === "validators") loadValidators();
+ if(name === "statistics") loadStatistics();
+
  window.scrollTo({top:0,behavior:"smooth"});
 }
-function toggleMenu(){$("sidebar").classList.toggle("open")}
-async function loadHealth(){
- try{
-  const data=await request("health");
-  const chain=value(data,"chain_id","chainId");
-  const height=value(data,"latest_block_height","height","block_height");
-  const tx=value(data,"total_transactions","transactions_count");
-  const validators=value(data,"validators_count","validator_count");
-  setConnection(true,"Connected to "+chain);
-  $("metricHeight").textContent=height;
-  $("metricTx").textContent=tx;
-  $("metricValidators").textContent=validators;
-  $("statsHeight").textContent=height;
-  $("statsTx").textContent=tx;
-  $("statsValidators").textContent=validators;
-  $("statsChain").textContent=chain;
-  $("infoChain").textContent=chain;
-  $("infoVersion").textContent=value(data,"node_version","version");
-  $("infoTime").textContent=formatTime(value(data,"latest_block_time","last_block_time"));
-  $("infoStatus").textContent=value(data,"status");
-  clearError();
-  return data;
- }catch(error){
-  setConnection(false,"Unable to reach the blockchain API.");
-  $("metricHeight").textContent="—";
-  $("metricTx").textContent="—";
-  $("metricValidators").textContent="—";
-  showError(error.name==="AbortError"?"The API request timed out.":"Unable to connect to "+apiUrl("health")+". "+error.message);
-  throw error;
- }
+
+function toggleMenu(){
+ $("sidebar").classList.toggle("open");
 }
- 
+
+/* HEALTH */
+async function loadHealth(){
+ const data = await request("health");
+
+ state.health = data;
+
+ const chainId = value(data,"chain_id","chainId");
+ const height = value(data,"latest_block_height","height","block_height");
+ const totalTx = value(data,"total_transactions","transactions_count");
+ const validators = value(data,"validators_count","validator_count");
+
+ const networkMode = value(data,"network_status");
+
+ setApiStatus(true,"API available. " + String(networkMode));
+
+ $("metricHeight").textContent = height;
+ $("metricTx").textContent = totalTx;
+ $("metricValidators").textContent = validators;
+
+ $("statsHeight").textContent = height;
+ $("statsTx").textContent = totalTx;
+ $("statsValidators").textContent = validators;
+ $("statsChain").textContent = chainId;
+
+ $("infoChain").textContent = chainId;
+ $("infoVersion").textContent = value(data,"version","api_version","node_version");
+ $("infoTime").textContent = formatTime(
+  value(data,"latest_block_time","last_block_time")
+ );
+
+ $("infoNetwork").textContent = networkMode;
+ $("infoNode").textContent = data.node_connected === true ? "YES" : "NO";
+ $("infoValidity").textContent =
+  data.chain_valid === true ? "VALID" :
+  data.chain_valid === false ? "INVALID" : "NOT REPORTED";
+
+ clearError();
+
+ return data;
+}
+
+/* BLOCKS */
+function blockHash(block){
+ return value(block,"hash","block_hash");
+}
+
+function blockHeight(block){
+ return value(block,"index","height","block_height");
+}
+
+function blockRecordCount(block){
+ if(Array.isArray(block?.transactions)){
+  return block.transactions.length;
+ }
+
+ return value(
+  block,
+  "transaction_count",
+  "tx_count",
+  "num_txs"
+ );
+}
+
+function renderBlockRow(block,compact=false){
+ const height = blockHeight(block);
+ const hash = blockHash(block);
+ const count = blockRecordCount(block);
+ const timestamp = formatTime(block.timestamp);
+
+ if(compact){
+  return `
+   <tr>
+    <td>#${esc(height)}</td>
+    <td class="mono">${esc(short(hash))}</td>
+    <td>${esc(count)}</td>
+    <td>${esc(timestamp)}</td>
+    <td>${badge("Local demo")}</td>
+   </tr>
+  `;
+ }
+
+ return `
+  <tr>
+   <td>#${esc(height)}</td>
+   <td class="mono">${esc(short(hash))}${copyButton(hash)}</td>
+   <td>${esc(count)}</td>
+   <td>${esc(value(block,"nonce"))}</td>
+   <td>${esc(timestamp)}</td>
+  </tr>
+ `;
+}
+
 async function loadBlocks(){
  try{
-  const data=await request("blocks?limit=20");
-  const items=listFrom(data,"blocks");
+  const data = await request("blocks?limit=100");
+  const items = listFrom(data,"blocks");
 
-  const render=b=>{
-   const height=value(b,"index","height","block_height");
-   const hash=value(b,"hash","block_hash");
-   const txs=Array.isArray(b.transactions)?b.transactions.length:
-     value(b,"transaction_count","tx_count","num_txs");
+  state.blocks = items;
 
-   return `<tr>
-    <td>#${esc(height)}</td>
-    <td class="mono">${esc(short(hash))}${copyButton(hash)}</td>
-    <td>${esc(txs)}</td>
-    <td>Educational demo</td>
-    <td>${esc(formatTime(b.timestamp))}</td>
-   </tr>`;
-  };
+  $("recentBlocks").innerHTML =
+   items.slice(0,5).map(block => renderBlockRow(block,true)).join("") ||
+   '<tr><td colspan="5" class="empty">No blocks returned by the API.</td></tr>';
 
-  $("recentBlocks").innerHTML=items.slice(0,5).map(b=>`
-   <tr>
-    <td>#${esc(value(b,"index","height","block_height"))}</td>
-    <td class="mono">${esc(short(value(b,"hash","block_hash")))}</td>
-    <td>${esc(Array.isArray(b.transactions)?b.transactions.length:value(b,"transaction_count","tx_count","num_txs"))}</td>
-    <td>${esc(formatTime(b.timestamp))}</td>
-    <td>${statusBadge("Verified locally")}</td>
-   </tr>
-  `).join("")||'<tr><td colspan="5" class="empty">No blocks available.</td></tr>';
-
-  $("allBlocks").innerHTML=items.map(render).join("")||
+  $("allBlocks").innerHTML =
+   items.map(block => renderBlockRow(block,false)).join("") ||
    '<tr><td colspan="5" class="empty">No blocks available.</td></tr>';
 
  }catch(error){
-  $("recentBlocks").innerHTML='<tr><td colspan="5" class="empty">Block data unavailable.</td></tr>';
-  $("allBlocks").innerHTML='<tr><td colspan="5" class="empty">Unable to retrieve blocks.</td></tr>';
+  $("recentBlocks").innerHTML =
+   '<tr><td colspan="5" class="empty">Block data unavailable.</td></tr>';
+
+  $("allBlocks").innerHTML =
+   '<tr><td colspan="5" class="empty">Unable to retrieve blocks. Check the API connection.</td></tr>';
  }
 }
+
+/* DEMONSTRATION RECORDS */
+function renderRecord(record,compact=false){
+ const type = value(record,"type","record_type");
+ const block = value(record,"block_index","block_height","height");
+ const asset = value(record,"asset","symbol","denom");
+ const amount = value(record,"value","amount");
+ const description = value(record,"note","description");
+
+ if(compact){
+  return `
+   <tr>
+    <td>${esc(type)}</td>
+    <td>#${esc(block)}</td>
+    <td>${esc(asset)}</td>
+    <td>${esc(amount)}</td>
+    <td>${badge("Demo record","wait")}</td>
+   </tr>
+  `;
+ }
+
+ return `
+  <tr>
+   <td>${esc(type)}</td>
+   <td>#${esc(block)}</td>
+   <td>${esc(asset)}</td>
+   <td>${esc(amount)}</td>
+   <td>${esc(description)}</td>
+  </tr>
+ `;
+}
+
 async function loadTransactions(){
  try{
-  const data=await request("transactions?limit=30");
-  const items=listFrom(data,"transactions");
-  const render=t=>`<tr>
-   <td class="mono">${esc(short(value(t,"hash","tx_hash","id")))}${copyButton(value(t,"hash","tx_hash","id"))}</td>
-   <td>#${esc(value(t,"block_height","height","block"))}</td>
-   <td>${esc(short(value(t,"from","sender","from_address")))}</td>
-   <td>${esc(short(value(t,"to","recipient","to_address")))}</td>
-   <td>${esc(value(t,"amount","value"))} ${esc(value(t,"denom","symbol")==="—"?"":value(t,"denom","symbol"))}</td>
-   <td>${statusBadge(value(t,"status")||"Confirmed")}</td></tr>`;
-  $("recentTransactions").innerHTML=items.slice(0,5).map(render).join("")||'<tr><td colspan="5" class="empty">No transactions returned.</td></tr>';
-  $("allTransactions").innerHTML=items.map(render).join("")||'<tr><td colspan="6" class="empty">No transactions available.</td></tr>';
+  const data = await request("transactions?limit=100");
+  const items = listFrom(data,"transactions");
+
+  state.transactions = items;
+
+  $("recentTransactions").innerHTML =
+   items.slice(0,5).map(record => renderRecord(record,true)).join("") ||
+   '<tr><td colspan="5" class="empty">No demonstration records returned.</td></tr>';
+
+  $("allTransactions").innerHTML =
+   items.map(record => renderRecord(record,false)).join("") ||
+   '<tr><td colspan="5" class="empty">No records available.</td></tr>';
+
  }catch(error){
-  $("recentTransactions").innerHTML='<tr><td colspan="5" class="empty">Transaction data unavailable.</td></tr>';
-  $("allTransactions").innerHTML='<tr><td colspan="6" class="empty">Unable to retrieve transactions.</td></tr>';
+  $("recentTransactions").innerHTML =
+   '<tr><td colspan="5" class="empty">Record data unavailable.</td></tr>';
+
+  $("allTransactions").innerHTML =
+   '<tr><td colspan="5" class="empty">Unable to retrieve records.</td></tr>';
  }
 }
+
+/* VALIDATORS */
 async function loadValidators(){
  try{
-  const data=await request("validators");
-  const items=listFrom(data,"validators");
-  $("allValidators").innerHTML=items.map(v=>`<tr>
-   <td>${esc(value(v,"moniker","name","operator_address"))}</td>
-   <td class="mono">${esc(short(value(v,"address","operator_address")))}</td>
-   <td>${esc(value(v,"voting_power","power","tokens"))}</td>
-   <td>${statusBadge(value(v,"status")||"Active")}</td>
-  </tr>`).join("")||'<tr><td colspan="4" class="empty">No validators returned by the node.</td></tr>';
+  const data = await request("validators");
+  const items = listFrom(data,"validators");
+
+  state.validators = items;
+
+  $("allValidators").innerHTML =
+   items.map(validator => `
+    <tr>
+     <td>${esc(value(validator,"moniker","name","operator_address"))}</td>
+     <td class="mono">${esc(short(value(validator,"address","operator_address")))}</td>
+     <td>${esc(value(validator,"voting_power","power","tokens"))}</td>
+     <td>${badge("Reported by API")}</td>
+    </tr>
+   `).join("") ||
+   '<tr><td colspan="4" class="empty">No validators are implemented in this demonstration.</td></tr>';
+
  }catch(error){
-  $("allValidators").innerHTML='<tr><td colspan="4" class="empty">Validator data unavailable.</td></tr>';
+  $("allValidators").innerHTML =
+   '<tr><td colspan="4" class="empty">Validator information unavailable.</td></tr>';
  }
 }
+
+/* STATISTICS */
+async function loadStatistics(){
+ try{
+  const data = await request("statistics");
+
+  $("statsHeight").textContent =
+   value(data,"block_height","latest_block_height");
+
+  $("statsTx").textContent =
+   value(data,"total_transactions","transactions_count");
+
+  $("statsValidators").textContent =
+   value(data,"validators_count","validator_count");
+
+  $("statsChain").textContent =
+   value(data,"chain_id");
+
+  $("infoChain").textContent =
+   value(data,"chain_id");
+
+  $("infoNetwork").textContent =
+   value(data,"network_status");
+
+ }catch(error){
+  /* Health information remains visible if statistics is unavailable. */
+  if(!state.health){
+   $("statsHeight").textContent = "—";
+   $("statsTx").textContent = "—";
+   $("statsValidators").textContent = "—";
+   $("statsChain").textContent = "—";
+  }
+ }
+}
+
+/* TABLE FILTER */
 function filterRows(tableId,query){
- const q=query.toLowerCase();
- document.querySelectorAll("#"+tableId+" tbody tr").forEach(row=>{
-  row.style.display=row.innerText.toLowerCase().includes(q)?"":"none";
+ const search = String(query || "").toLowerCase();
+
+ document.querySelectorAll("#" + tableId + " tbody tr").forEach(row => {
+  row.style.display = row.innerText.toLowerCase().includes(search)
+   ? ""
+   : "none";
  });
 }
+
+/* SEARCH */
 async function searchGlobal(){
- const q=$("globalSearch").value.trim();
- if(!q)return notify("Enter a block, transaction or address.");
- const box=$("searchResult");
- box.classList.add("show");box.innerHTML='<div class="loading">Searching blockchain...</div>';
+ const query = $("globalSearch").value.trim();
+
+ if(!query){
+  notify("Enter a block height, hash or record type.");
+  return;
+ }
+
+ const box = $("searchResult");
+
+ box.classList.add("show");
+ box.innerHTML = '<div class="loading">Searching demonstration data...</div>';
+
  try{
-  const data=await request("search?q="+encodeURIComponent(q));
+  const data = await request("search?q=" + encodeURIComponent(query));
   renderSearch(data,box);
+
  }catch(error){
-  box.innerHTML='<div class="result-title">SEARCH UNAVAILABLE</div><p style="color:var(--muted)">The blockchain API could not process this search. Check that the /search endpoint is implemented.</p>';
+  box.innerHTML = `
+   <div class="result-title">SEARCH UNAVAILABLE</div>
+   <p class="small-note">
+    The API could not process this search.
+    Check the backend /search endpoint.
+   </p>
+  `;
  }
 }
+
 function renderSearch(data,box){
- if(data.found===false||data.error){
-  box.innerHTML='<div class="result-title">NO RESULT FOUND</div><p style="color:var(--muted)">No matching blockchain record was returned.</p>';return;
+ if(data?.found === false || data?.error){
+  box.innerHTML = `
+   <div class="result-title">NO RESULT FOUND</div>
+   <p class="small-note">No matching demonstration record was returned.</p>
+  `;
+  return;
  }
- const record=data.result||data.data||data;
- const entries=Object.entries(record).filter(([k,v])=>v===null||["string","number","boolean"].includes(typeof v));
- box.innerHTML='<div class="result-title">BLOCKCHAIN RECORD</div>'+entries.map(([k,v])=>
- `<div class="result-row"><span>${esc(k.replace(/_/g," ").toUpperCase())}</span><strong>${esc(v??"—")}</strong></div>`
- ).join("");
-}
-async function searchAddress(){
- const address=$("addressInput").value.trim();
- if(!address)return notify("Enter a wallet address.");
- const box=$("addressResult");
- box.classList.add("show");box.innerHTML='<div class="loading">Looking up address...</div>';
- try{
-  const data=await request("address/"+encodeURIComponent(address));
-  renderSearch(data,box);
- }catch(error){
-  box.innerHTML='<div class="result-title">ADDRESS LOOKUP UNAVAILABLE</div><p style="color:var(--muted)">The API could not retrieve this address.</p>';
+
+ const record = data?.result || data?.data || data;
+
+ if(!record || typeof record !== "object"){
+  box.innerHTML = `
+   <div class="result-title">NO USABLE RESULT</div>
+   <p class="small-note">The API returned an unsupported response.</p>
+  `;
+  return;
  }
+
+ const entries = Object.entries(record).filter(([key,item]) =>
+  item === null ||
+  ["string","number","boolean"].includes(typeof item)
+ );
+
+ if(!entries.length){
+  box.innerHTML = `
+   <div class="result-title">RESULT RECEIVED</div>
+   <p class="small-note">The API returned data without displayable fields.</p>
+  `;
+  return;
+ }
+
+ box.innerHTML =
+  '<div class="result-title">DEMONSTRATION RECORD</div>' +
+  entries.map(([key,item]) => `
+   <div class="result-row">
+    <span>${esc(key.replace(/_/g," ").toUpperCase())}</span>
+    <strong>${esc(item ?? "—")}</strong>
+   </div>
+  `).join("");
 }
+
+/* REFRESH */
 async function refreshAll(){
- notify("Refreshing blockchain data...");
- try{await loadHealth()}catch(e){}
- await Promise.all([loadBlocks(),loadTransactions()]);
+ try{
+  await loadHealth();
+ }catch(error){
+  setApiStatus(false,"Unable to reach the configured API.");
+
+  $("metricHeight").textContent = "—";
+  $("metricTx").textContent = "—";
+  $("metricValidators").textContent = "—";
+
+  const message = error.name === "AbortError"
+   ? "The API request timed out."
+   : error.message;
+
+  showError(message);
+ }
+
+ await Promise.all([
+  loadBlocks(),
+  loadTransactions()
+ ]);
 }
+
+/* CONNECTION SETTINGS */
 function saveApi(){
- const input=$("apiInput").value.trim();
- if(!input)return notify("Enter an API URL.");
+ const input = $("apiInput").value.trim();
+
+ if(!input){
+  notify("Enter your backend API URL.");
+  return;
+ }
+
  try{
-  const url=new URL(input,location.origin);
-  if(!["http:","https:"].includes(url.protocol))throw new Error();
-  API=input.replace(/\/+$/,"");
+  const parsed = new URL(input,window.location.origin);
+
+  if(!["http:","https:"].includes(parsed.protocol)){
+   throw new Error("Invalid protocol");
+  }
+
+  API = input.replace(/\/+$/,"");
+
   localStorage.setItem("world_chain_api",API);
+
   notify("API endpoint saved.");
+
   refreshAll();
- }catch(e){notify("Invalid API URL.");}
-}
-async function testConnection(){
- try{
-  const data=await request("health");
-  notify("Connected to "+(data.chain_id||data.chainId||"WORLD CHAIN"));
-  setConnection(true,"API connection successful.");
- }catch(e){
-  notify("Connection failed. Check the API URL.");
-  showError("Could not reach "+apiUrl("health"));
+
+ }catch(error){
+  notify("Invalid API URL.");
  }
 }
-$("apiInput").value=API;
+
+function resetApi(){
+ API = DEFAULT_API;
+
+ localStorage.removeItem("world_chain_api");
+
+ $("apiInput").value = API;
+
+ notify("API endpoint reset.");
+
+ refreshAll();
+}
+
+async function testConnection(){
+ const button = event?.currentTarget;
+
+ if(button){
+  button.disabled = true;
+  button.textContent = "TESTING...";
+ }
+
+ try{
+  const data = await request("health");
+
+  setApiStatus(true,"API connection successful.");
+
+  notify(
+   "API online — " +
+   String(value(data,"chain_id"))
+  );
+
+  clearError();
+
+ }catch(error){
+  setApiStatus(false,"Could not connect to the configured API.");
+
+  showError(
+   "Could not reach " + apiUrl("health") + ". " + error.message
+  );
+
+  notify("Connection failed. Check the API URL and CORS.");
+
+ }finally{
+  if(button){
+   button.disabled = false;
+   button.textContent = "TEST CONNECTION";
+  }
+ }
+}
+
+/* INITIALIZATION */
+$("apiInput").value = API;
+
 refreshAll();
-refreshTimer=setInterval(refreshAll,30000);
+
+refreshTimer = setInterval(() => {
+ refreshAll();
+},30000);
+
 </script>
+
 </body>
 </html>
